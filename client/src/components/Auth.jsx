@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, User, RefreshCcw, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
 import axios from 'axios';
+import api from '../utils/api';
 
 const Auth = ({ onLogin }) => {
     const [isRegister, setIsRegister] = useState(false);
@@ -31,7 +32,7 @@ const Auth = ({ onLogin }) => {
 
     const fetchPipelines = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/pipelines');
+            const res = await api.get('/pipelines');
             setPipelines(res.data);
         } catch (err) { console.error(err); }
     };
@@ -53,7 +54,7 @@ const Auth = ({ onLogin }) => {
                     setError('Phone number is required for emergency alerts.');
                     return;
                 }
-                await axios.post('http://localhost:5000/api/auth/register', {
+                await api.post('/auth/register', {
                     username, password, role, fullName, email, phone, pipelineId
                 });
                 setSuccess('Registration successful! Please login.');
@@ -61,7 +62,7 @@ const Auth = ({ onLogin }) => {
                 setPassword('');
                 generateCaptcha();
             } else {
-                const res = await axios.post('http://localhost:5000/api/auth/login', {
+                const res = await api.post('/auth/login', {
                     username,
                     password,
                     captchaAnswer: captchaAns,
