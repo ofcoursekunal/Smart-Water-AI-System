@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import api from '../utils/api';
 import {
     Activity,
     Droplet,
@@ -44,7 +45,7 @@ const PipelineDetail = ({ sensors, pipelines }) => {
     const fetchHistory = async () => {
         try {
             // Fetch for the first sensor just as a sample for trends
-            const res = await axios.get(`http://localhost:5000/api/analytics/${pipelineSensors[0].id}`);
+            const res = await api.get(`/analytics/${pipelineSensors[0].id}`);
             setHistory(res.data);
         } catch (err) { console.error(err); }
     };

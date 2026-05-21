@@ -11,6 +11,7 @@ import {
 } from 'recharts';
 import { Activity, Thermometer, Droplet, Wind, TrendingUp, TrendingDown, Minus, AlertTriangle, CheckCircle, Brain, Target, ShieldCheck, Filter, Search, ChevronRight } from 'lucide-react';
 import axios from 'axios';
+import api from '../utils/api';
 
 const Analytics = ({ sensors: propsSensors, pipelines = [], selectedPipelineId, onPipelineChange }) => {
     const [internalSensors, setInternalSensors] = useState([]);
@@ -49,13 +50,13 @@ const Analytics = ({ sensors: propsSensors, pipelines = [], selectedPipelineId, 
     const fetchData = async () => {
         try {
             if (selectedSensor === 'aggregate' && selectedPipelineId) {
-                const res = await axios.get(`http://localhost:5000/api/analytics/pipeline/${selectedPipelineId}`);
+                const res = await api.get(`/analytics/pipeline/${selectedPipelineId}`);
                 setData([...res.data]);
                 setAiInsights(null); // No specific AI predict for pipeline yet
             } else if (selectedSensor !== 'aggregate') {
                 const [histRes, predRes] = await Promise.all([
-                    axios.get(`http://localhost:5000/api/analytics/${selectedSensor}`),
-                    axios.get(`http://localhost:5000/api/ai/predict/${selectedSensor}`).catch(() => ({ data: null }))
+                    api.get(`/analytics/${selectedSensor}`),
+                    api.get(`/ai/predict/${selectedSensor}`).catch(() => ({ data: null }))
                 ]);
                 setData([...histRes.data]);
                 setAiInsights(predRes.data);

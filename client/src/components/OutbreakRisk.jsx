@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ShieldAlert, Info, TrendingUp, TrendingDown, Minus, Users, Droplet, MessageSquare, ChevronDown, ChevronUp, BellRing, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import api from '../utils/api';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
 
 const COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#64748b'];
@@ -13,7 +14,7 @@ const OutbreakRisk = () => {
 
     const fetchData = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/ai/outbreak-risk');
+            const res = await api.get('/ai/outbreak-risk');
             setRisks(res.data);
             setLoading(false);
         } catch (err) {

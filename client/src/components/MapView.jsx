@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { Search, MapPin, Navigation, Info, Crosshair, PenTool, Filter, Eye, EyeOff, BarChart3, AlertCircle, ChevronRight, Activity, X, RefreshCcw } from 'lucide-react';
 import axios from 'axios';
+import api from '../utils/api';
 import { useLanguage } from '../context/LanguageContext';
 
 // Fix for default leaflet icons
@@ -60,7 +61,7 @@ const MapView = ({ sensors, pipelines, isAdmin, onCoordinateSelect, drawingMode,
         return sensors.filter(s => String(s.pipeline_id) === String(filterPipelineId));
     }, [sensors, filterPipelineId]);
 
-    const API_BASE = 'http://localhost:5000/api';
+    // API base handled by api helper
 
     const [isSearching, setIsSearching] = useState(false);
 
@@ -78,7 +79,7 @@ const MapView = ({ sensors, pipelines, isAdmin, onCoordinateSelect, drawingMode,
     const performSearch = async (query) => {
         setIsSearching(true);
         try {
-            const localRes = await axios.get(`${API_BASE}/search?q=${query}`);
+            const localRes = await api.get(`/search?q=${query}`);
             let results = localRes.data;
             if (results.length < 3) {
                 const globalRes = await axios.get(`https://nominatim.openstreetmap.org/search?format=json&q=${query}&countrycodes=in`);

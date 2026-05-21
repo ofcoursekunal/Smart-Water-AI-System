@@ -21,6 +21,7 @@ import {
     MapPin
 } from 'lucide-react';
 import axios from 'axios';
+import api from '../utils/api';
 import { exportToCSV } from '../utils/csvExport';
 import MapView from './MapView';
 
@@ -48,7 +49,7 @@ const SensorSimulation = ({ sensors, fetchData, initialFilter, onFilterChange })
     }, []);
 
     const fetchPipelines = async () => {
-        const res = await axios.get('http://localhost:5000/api/pipelines');
+        const res = await api.get('/pipelines');
         setPipelines(res.data);
     };
 
@@ -65,14 +66,14 @@ const SensorSimulation = ({ sensors, fetchData, initialFilter, onFilterChange })
 
     const triggerSimulation = async (type) => {
         try {
-            await axios.post(`http://localhost:5000/api/simulate/${type}`);
+            await api.post(`/simulate/${type}`);
             fetchData();
         } catch (err) { console.error(err); }
     };
 
     const resetSystem = async () => {
         try {
-            await axios.post('http://localhost:5000/api/simulate/reset');
+            await api.post('/simulate/reset');
             fetchData();
         } catch (err) { console.error(err); }
     };
@@ -116,12 +117,12 @@ const SensorSimulation = ({ sensors, fetchData, initialFilter, onFilterChange })
     const handleAddPipeline = async (e) => {
         e.preventDefault();
         try {
-            const res = await axios.post('http://localhost:5000/api/pipelines', newPipeline);
+            const res = await api.post('/pipelines', newPipeline);
             setNewPipeline({ name: '', start_location: '', end_location: '', coordinates: [] });
             setDrawingMode(null);
             await fetchPipelines();
             // Try to filter to the new pipeline automatically
-            const allPipes = await axios.get('http://localhost:5000/api/pipelines');
+            const allPipes = await api.get('/pipelines');
             const created = allPipes.data.find(p => p.name === newPipeline.name);
             if (created) handleFilterChange(String(created.id));
         } catch (err) { console.error(err); }
@@ -130,7 +131,7 @@ const SensorSimulation = ({ sensors, fetchData, initialFilter, onFilterChange })
     const handleAddSensor = async (e) => {
         e.preventDefault();
         try {
-            await axios.post('http://localhost:5000/api/sensors', newSensor);
+            await api.post('/sensors', newSensor);
             setNewSensor({ name: '', location: '', lat: '', lng: '', pipeline_id: '' });
             setDrawingMode(null);
             fetchData();

@@ -26,6 +26,7 @@ import {
     Cell
 } from 'recharts';
 import axios from 'axios';
+import api from '../utils/api';
 import { exportToCSV } from '../utils/csvExport';
 
 const PipelineDetail = () => {
@@ -39,14 +40,14 @@ const PipelineDetail = () => {
 
     const fetchDetail = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/pipelines');
+            const res = await api.get('/pipelines');
             const pipe = res.data.find(p => String(p.id) === String(id));
             setPipeline(pipe);
 
-            const sensorRes = await axios.get('http://localhost:5000/api/sensors');
+            const sensorRes = await api.get('/sensors');
             setSensors(sensorRes.data.filter(s => String(s.pipeline_id) === String(id)));
 
-            const analyticsRes = await axios.get(`http://localhost:5000/api/analytics/pipeline/${id}`);
+            const analyticsRes = await api.get(`/analytics/pipeline/${id}`);
             setAnalytics(analyticsRes.data);
 
             setLoading(false);

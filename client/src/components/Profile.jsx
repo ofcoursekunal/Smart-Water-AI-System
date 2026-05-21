@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import api from '../utils/api';
 import { Camera, User, Mail, Phone, Shield, Save, CheckCircle } from 'lucide-react';
 
 const Profile = ({ user, onUpdate }) => {
@@ -29,7 +30,7 @@ const Profile = ({ user, onUpdate }) => {
         setMessage(null);
 
         try {
-            const res = await axios.post('http://localhost:5000/api/auth/profile/update', {
+            const res = await api.post('/auth/profile/update', {
                 ...formData,
                 username: user.username
             });

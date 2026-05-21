@@ -37,6 +37,7 @@ import {
     Bar
 } from 'recharts';
 import axios from 'axios';
+import api from '../utils/api';
 import { exportToCSV } from '../utils/csvExport';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -70,7 +71,7 @@ const Dashboard = ({ kpis, lastUpdated, sensors: propsSensors, pipelines: propsP
     useEffect(() => {
         const fetchVillages = async () => {
             try {
-                const villageRes = await axios.get('http://localhost:5000/api/villages');
+                const villageRes = await api.get('/villages');
                 setVillages(villageRes.data);
             } catch (err) { console.error(err); }
         };

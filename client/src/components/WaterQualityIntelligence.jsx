@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
+import api from '../utils/api';
 import {
     Droplet,
     Upload,
@@ -488,7 +489,7 @@ const WaterQualityIntelligence = ({ liveSensors: propsSensors, pipelines = [], s
     const fetchLiveData = async () => {
         if (propsSensors) { setLoading(false); return; }
         try {
-            const res = await axios.get('http://localhost:5000/api/sensors');
+            const res = await api.get('/sensors');
             setInternalSensors(() => [...res.data]);
             setLoading(false);
         } catch (err) {

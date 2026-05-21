@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import axios from 'axios';
+import api from './utils/api';
 import { Routes, Route, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -38,7 +38,7 @@ import Profile from './components/Profile';
 import { detectSensorAnomaly, generateAIInsight, mergeInsightQueue } from './utils/aiEngine';
 import { useLanguage } from './context/LanguageContext';
 
-const API_BASE = 'http://localhost:5000/api';
+// API base handled by ./utils/api
 
 function App() {
   const { language, toggleLanguage, t } = useLanguage();
@@ -80,15 +80,15 @@ function App() {
 
   const fetchData = async () => {
     try {
-      const sensorRes = await axios.get(`${API_BASE}/sensors`);
+      const sensorRes = await api.get('/sensors');
       setSensors(sensorRes.data);
       localStorage.setItem('cached_sensors', JSON.stringify(sensorRes.data));
 
-      const pipeRes = await axios.get(`${API_BASE}/pipelines`);
+      const pipeRes = await api.get('/pipelines');
       setPipelines(pipeRes.data);
       localStorage.setItem('cached_pipelines', JSON.stringify(pipeRes.data));
 
-      const kpiRes = await axios.get(`${API_BASE}/dashboard/kpis`);
+      const kpiRes = await api.get('/dashboard/kpis');
       setKpis(kpiRes.data);
       localStorage.setItem('cached_kpis', JSON.stringify(kpiRes.data));
 
@@ -97,7 +97,7 @@ function App() {
       localStorage.setItem('last_updated_time', now);
       localStorage.setItem('last_updated_time_ms', Date.now().toString());
 
-      const smsRes = await axios.get(`${API_BASE}/sms-logs`);
+      const smsRes = await api.get('/sms-logs');
       setSmsLogs(() => [...smsRes.data]);
       console.log("Telemetry sync complete");
     } catch (err) {

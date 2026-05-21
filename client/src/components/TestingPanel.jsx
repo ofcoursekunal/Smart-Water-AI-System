@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import api from '../utils/api';
 import {
     Beaker,
     Droplets,
@@ -16,8 +17,6 @@ import {
     Gauge,
     Thermometer
 } from 'lucide-react';
-
-const API_BASE = 'http://localhost:5000/api';
 
 const TestingPanel = () => {
     const [pipelines, setPipelines] = useState([]);
@@ -41,8 +40,8 @@ const TestingPanel = () => {
     const fetchMetadata = async () => {
         try {
             const [pRes, sRes] = await Promise.all([
-                axios.get(`${API_BASE}/pipelines`),
-                axios.get(`${API_BASE}/sensors`)
+                api.get('/pipelines'),
+                api.get('/sensors')
             ]);
             setPipelines(pRes.data);
             setSensors(sRes.data);
@@ -64,7 +63,7 @@ const TestingPanel = () => {
         setIsLoading(true);
         try {
             const endpoint = type === 'leak' ? '/testing/simulate-leak' : '/testing/simulate-contamination';
-            await axios.post(`${API_BASE}${endpoint}`, {
+            await api.post(endpoint, {
                 pipelineId: targetPipeline,
                 sensorId: targetSensor
             });
@@ -80,7 +79,7 @@ const TestingPanel = () => {
         if (!targetSensor) return showStatus('error', 'Select a specific sensor for manual override');
         setIsLoading(true);
         try {
-            await axios.post(`${API_BASE}/testing/override`, {
+            await api.post('/testing/override', {
                 sensorId: targetSensor,
                 ...Object.fromEntries(
                     Object.entries(manualValues).filter(([_, v]) => v !== '').map(([k, v]) => [k, parseFloat(v)])
@@ -97,7 +96,7 @@ const TestingPanel = () => {
     const handleReset = async () => {
         setIsLoading(true);
         try {
-            await axios.post(`${API_BASE}/testing/reset`, {
+            await api.post('/testing/reset', {
                 pipelineId: targetPipeline,
                 sensorId: targetSensor
             });

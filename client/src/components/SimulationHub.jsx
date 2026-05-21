@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
+import api from '../utils/api';
 import {
     Activity,
     AlertTriangle,
@@ -34,7 +35,7 @@ import {
 import MapView from './MapView';
 import { useLanguage } from '../context/LanguageContext';
 
-const API_BASE = 'http://localhost:5000/api';
+// use centralized API helper
 
 const SimulationHub = ({ sensors, fetchData }) => {
     const { t } = useLanguage();
@@ -60,7 +61,7 @@ const SimulationHub = ({ sensors, fetchData }) => {
 
     const fetchPipelines = async () => {
         try {
-            const res = await axios.get(`${API_BASE}/pipelines`);
+            const res = await api.get('/pipelines');
             setPipelines(res.data);
         } catch (err) { console.error("Metadata fetch failed"); }
     };
@@ -74,7 +75,7 @@ const SimulationHub = ({ sensors, fetchData }) => {
     const handleAddPipeline = async (e) => {
         e.preventDefault();
         try {
-            await axios.post(`${API_BASE}/pipelines`, newPipeline);
+            await api.post('/pipelines', newPipeline);
             setNewPipeline({ name: '', start_location: '', end_location: '', coordinates: [] });
             setDrawingMode(null);
             fetchPipelines();
@@ -85,7 +86,7 @@ const SimulationHub = ({ sensors, fetchData }) => {
     const handleAddSensor = async (e) => {
         e.preventDefault();
         try {
-            await axios.post(`${API_BASE}/sensors`, newSensor);
+            await api.post('/sensors', newSensor);
             setNewSensor({ name: '', location: '', lat: '', lng: '', pipeline_id: '' });
             setDrawingMode(null);
             fetchData();
@@ -97,7 +98,7 @@ const SimulationHub = ({ sensors, fetchData }) => {
         if (!window.confirm("CRITICAL ACTION: This will decommission the pipeline and all associated sensors, readings, and overrides. Proceed?")) return;
         setIsLoading(true);
         try {
-            await axios.delete(`${API_BASE}/pipelines/${id}`);
+            await api.delete(`/pipelines/${id}`);
             fetchPipelines();
             fetchData();
             if (targetPipeline === String(id)) setTargetPipeline('');
@@ -113,7 +114,7 @@ const SimulationHub = ({ sensors, fetchData }) => {
         setIsLoading(true);
         try {
             const endpoint = type === 'leak' ? '/testing/simulate-leak' : '/testing/simulate-contamination';
-            await axios.post(`${API_BASE}${endpoint}`, {
+            await api.post(endpoint, {
                 pipelineId: targetPipeline,
                 sensorId: targetSensor,
                 intensity: simulationIntensity
@@ -128,7 +129,7 @@ const SimulationHub = ({ sensors, fetchData }) => {
         if (!targetSensor) return showStatus('error', 'Manual injection requires a specific sensor target');
         setIsLoading(true);
         try {
-            await axios.post(`${API_BASE}/testing/override`, {
+            await api.post('/testing/override', {
                 sensorId: targetSensor,
                 ...Object.fromEntries(
                     Object.entries(manualValues).filter(([_, v]) => v !== '').map(([k, v]) => [k, parseFloat(v)])
@@ -143,7 +144,7 @@ const SimulationHub = ({ sensors, fetchData }) => {
     const handleGlobalReset = async () => {
         setIsLoading(true);
         try {
-            await axios.post(`${API_BASE}/testing/reset`, {
+            await api.post('/testing/reset', {
                 pipelineId: targetPipeline,
                 sensorId: targetSensor
             });

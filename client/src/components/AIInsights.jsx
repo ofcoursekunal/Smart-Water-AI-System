@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import api from '../utils/api';
 import { Brain, AlertTriangle, ShieldCheck, Zap, Activity, Users, ArrowRight, CheckCircle2, Info, ListFilter } from 'lucide-react';
 
 const AIInsights = () => {
@@ -11,8 +12,8 @@ const AIInsights = () => {
         const fetchData = async () => {
             try {
                 const [pRes, iRes] = await Promise.all([
-                    axios.get('http://localhost:5000/api/ai/priority-maintenance'),
-                    axios.get('http://localhost:5000/api/ai/insights')
+                    api.get('/ai/priority-maintenance'),
+                    api.get('/ai/insights')
                 ]);
                 setPriorityList(pRes.data);
                 setInsights(iRes.data);

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import api from '../utils/api';
 
 const useOffline = (fetchDataCallback) => {
     const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -44,7 +45,7 @@ const useOffline = (fetchDataCallback) => {
             const remainingComplaints = [];
             for (const complaint of complaints) {
                 try {
-                    await axios.post('http://localhost:5000/api/complaint/add', complaint);
+                    await api.post('/complaint/add', complaint);
                 } catch (e) {
                     console.error("Individual complaint sync failed:", e);
                     remainingComplaints.push(complaint);

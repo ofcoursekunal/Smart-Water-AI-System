@@ -9,6 +9,7 @@ import {
     Tooltip, ResponsiveContainer, ReferenceLine
 } from 'recharts';
 import axios from 'axios';
+import api from '../utils/api';
 
 // ─── Detection Engine (mirrors logic in aiEngine.js) ─────────────────────────
 // These constants must stay in sync with server/services/aiEngine.js
@@ -185,7 +186,7 @@ const LeakDetection = ({ sensors: propsSensors }) => {
         if (propsSensors) return;
         const fetch = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/sensors');
+                const res = await api.get('/sensors');
                 setInternalSensors(res.data);
             } catch (e) { console.error(e); }
         };
